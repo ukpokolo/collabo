@@ -24,6 +24,11 @@ FROM dunglas/frankenphp:1-php8.4-alpine
 
 RUN install-php-extensions pdo_pgsql pcntl sockets bcmath opcache
 
+# The base image gives the server a file capability (to bind ports below 1024).
+# Hosts such as Render refuse to execute a binary that carries it ("Operation not
+# permitted"). We listen on a high port, so drop it.
+RUN apk add --no-cache libcap-setcap && setcap -r /usr/local/bin/frankenphp
+
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
