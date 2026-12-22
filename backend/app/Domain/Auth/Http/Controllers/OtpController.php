@@ -57,7 +57,7 @@ class OtpController extends Controller
         $alreadyVerified = $purpose === OtpCode::PURPOSE_VERIFY_EMAIL && $user?->email_verified_at;
 
         if ($user && ! $alreadyVerified) {
-            $this->otp->send($user->email, $purpose, $user->name);
+            $this->otp->trySend($user->email, $purpose, $user->name);
         }
 
         return response()->json([

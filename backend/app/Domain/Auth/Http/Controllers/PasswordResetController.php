@@ -22,7 +22,7 @@ class PasswordResetController extends Controller
         $email = $request->validated()['email'];
 
         if ($user = User::where('email', $email)->first()) {
-            $this->otp->send($user->email, OtpCode::PURPOSE_RESET_PASSWORD, $user->name);
+            $this->otp->trySend($user->email, OtpCode::PURPOSE_RESET_PASSWORD, $user->name);
         }
 
         return response()->json([

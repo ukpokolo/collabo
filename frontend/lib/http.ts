@@ -52,7 +52,14 @@ export async function http<T>(path: string, options: RequestOptions = {}): Promi
   if (response.status === 204) return undefined as T;
 
   const text = await response.text();
-  const payload = text ? (JSON.parse(text) as unknown) : null;
+  let payload: unknown = null;
+  try {
+    payload = text ? (JSON.parse(text) as unknown) : null;
+  } catch {
+    // A proxy or a waking server can answer with an HTML page instead of JSON.
+    const status = response.ok ? 502 : response.status;
+    throw new ApiError('The server had a problem. Please try again shortly.', status);
+  }
 
   if (!response.ok) {
     const record = (payload ?? {}) as { message?: string; errors?: Record<string, string[]> };

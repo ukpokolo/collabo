@@ -55,7 +55,7 @@ Render → **New → Blueprint** → this repo. It reads `render.yaml` and asks 
 | `MAIL_*`, `MAIL_FROM_ADDRESS` | api | see "Email" below |
 | `REVERB_ALLOWED_ORIGINS` | reverb | placeholder for now |
 
-`REVERB_APP_ID/KEY/SECRET` are generated on the API service and read by Reverb from it.
+`REVERB_APP_ID` and `REVERB_APP_KEY` are fixed in `render.yaml` (they are part of Reverb's URLs, so they must not contain `/`); `REVERB_APP_SECRET` is generated on the API service. Reverb reads all three from the API service.
 
 The API container migrates the database on start (under a lock), so the first deploy creates the schema.
 

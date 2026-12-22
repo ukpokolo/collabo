@@ -73,10 +73,13 @@ services:
         value: reverb
 
       # Shared with the Reverb service.
+      # The ID and key are part of Reverb's URLs, so they must not contain "/"
+      # (Render's generated values can). Neither is secret: the key ships to
+      # the browser. Only the secret below protects publishing.
       - key: REVERB_APP_ID
-        generateValue: true
+        value: collabo
       - key: REVERB_APP_KEY
-        generateValue: true
+        value: collabo-web
       - key: REVERB_APP_SECRET
         generateValue: true
       # Where the API publishes events: Reverb's PUBLIC host (no scheme), e.g.

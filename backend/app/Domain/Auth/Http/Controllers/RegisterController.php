@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisterController extends Controller
 {
@@ -48,12 +49,21 @@ class RegisterController extends Controller
             }
         }
 
-        if (! $user->email_verified_at) {
-            // New, or signed up before and never verified: send a fresh code.
-            // An existing account's password is never overwritten from here.
-            $this->otp->send($user->email, OtpCode::PURPOSE_VERIFY_EMAIL, $user->name);
-        } else {
-            Mail::to($user->email)->send(new AccountExistsMail($user->name));
+        // Both branches send mail, so both fail alike and nothing is revealed.
+        try {
+            if (! $user->email_verified_at) {
+                // New, or signed up before and never verified: send a fresh code.
+                // An existing account's password is never overwritten from here.
+                $this->otp->send($user->email, OtpCode::PURPOSE_VERIFY_EMAIL, $user->name);
+            } else {
+                Mail::to($user->email)->send(new AccountExistsMail($user->name));
+            }
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+
+            return response()->json([
+                'message' => "We couldn't send your email just now. Please try again in a few minutes.",
+            ], Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
         return response()->json([
