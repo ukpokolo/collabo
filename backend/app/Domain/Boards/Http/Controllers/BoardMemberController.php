@@ -30,6 +30,12 @@ class BoardMemberController extends Controller
     {
         $this->authorize('manageMembers', $board);
 
+        if ($request->user()->isDemo()) {
+            throw ValidationException::withMessages([
+                'email' => 'Inviting people is turned off in the demo. Sign up to try it.',
+            ]);
+        }
+
         $data = $request->validate([
             'email' => ['required', 'string', 'email'],
             'role' => ['sometimes', Rule::in(self::ASSIGNABLE)],
@@ -37,7 +43,7 @@ class BoardMemberController extends Controller
 
         $user = User::where('email', strtolower(trim($data['email'])))->first();
 
-        if (! $user) {
+        if (! $user || $user->isDemo()) {
             throw ValidationException::withMessages(['email' => 'No account with that email.']);
         }
 

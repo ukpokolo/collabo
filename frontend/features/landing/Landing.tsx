@@ -1,3 +1,4 @@
+import { DemoButton } from '@/features/auth/components/DemoButton';
 import Link from 'next/link';
 import { Logo } from '@/components/brand/Logo';
 import { SyncArt, TalkArt, TaskArt, TodayArt } from '@/features/landing/art';
@@ -58,13 +59,14 @@ export function Landing() {
               Collabo is a shared task board. Move a card, leave a comment or tick off a step, and everyone
               on the board sees it without refreshing.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className={cn(cta, 'bg-accent text-ink hover:bg-accent-hover focus-visible:ring-white')}>
+            <div className="mt-8 flex flex-wrap items-start gap-3">
+              <DemoButton
+                noteClassName="text-white/70"
+                className={cn(cta, 'bg-accent text-ink hover:bg-accent-hover focus-visible:ring-white')}
+              />
+              <Link href="/signup" className={cn(cta, 'border border-white/30 text-white hover:bg-white/10 focus-visible:ring-white')}>
                 Create your account
               </Link>
-              <a href="#try" className={cn(cta, 'border border-white/30 text-white hover:bg-white/10 focus-visible:ring-white')}>
-                Try the board
-              </a>
             </div>
           </div>
           <HeroNotices />

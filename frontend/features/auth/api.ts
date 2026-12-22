@@ -77,6 +77,9 @@ export const authApi = {
       anonymous: true,
     }),
 
+  demo: () =>
+    http<AuthSuccess & { board_id: number }>('/api/auth/demo', { method: 'POST', anonymous: true }),
+
   me: (signal?: AbortSignal) => http<User>('/api/auth/user', { signal }),
 
   logout: () => http<{ message: string }>('/api/auth/logout', { method: 'POST' }),

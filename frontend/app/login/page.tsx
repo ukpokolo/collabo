@@ -11,6 +11,7 @@ import { Alert } from '@/components/ui/Alert';
 import { authApi } from '@/features/auth/api';
 import { ApiError } from '@/lib/http';
 import { GoogleButton } from '@/features/auth/components/GoogleButton';
+import { DemoButton } from '@/features/auth/components/DemoButton';
 import { useAuthSuccess } from '@/features/auth/hooks/useSession';
 
 export default function LoginPage() {
@@ -99,6 +100,13 @@ export default function LoginPage() {
           Sign in
         </Button>
       </form>
+
+      <div className="mt-4 border-t border-line pt-4 text-center">
+        <DemoButton
+          autoStart
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface text-sm font-semibold text-foreground hover:bg-surface-muted"
+        />
+      </div>
     </AuthLayout>
   );
 }

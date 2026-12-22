@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Auth\Http\Controllers\DemoController;
 use App\Domain\Auth\Http\Controllers\GoogleController;
 use App\Domain\Auth\Http\Controllers\LoginController;
 use App\Domain\Auth\Http\Controllers\OtpController;
@@ -14,6 +15,9 @@ Route::post('register', [RegisterController::class, 'store'])
 
 Route::post('login', [LoginController::class, 'store'])
     ->middleware('throttle:auth-login');
+
+Route::post('demo', [DemoController::class, 'store'])
+    ->middleware('throttle:auth-demo');
 
 Route::get('google', [GoogleController::class, 'show']);
 Route::post('google', [GoogleController::class, 'store'])

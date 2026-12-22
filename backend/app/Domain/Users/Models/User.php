@@ -61,6 +61,14 @@ class User extends Authenticatable
         return $this->belongsToMany(Board::class, 'board_user')->withPivot('role')->withTimestamps();
     }
 
+    /** Addresses under this domain belong to throwaway demo accounts. */
+    public const DEMO_DOMAIN = 'demo.collabo.invalid';
+
+    public function isDemo(): bool
+    {
+        return str_ends_with($this->email, '@'.self::DEMO_DOMAIN);
+    }
+
     /** Most tokens one account keeps; signing in again on an extra device retires the oldest. */
     public const MAX_TOKENS = 20;
 

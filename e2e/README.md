@@ -26,6 +26,7 @@ Every scenario gets a **fresh SQLite database** (so one cannot affect another, r
 | `reconnect` | Reverb killed: a banner appears, writes still succeed; Reverb restarted: the banner clears and the task created during the outage appears without a reload |
 | `flags` | Flags are off by default; `features:set` and the per-user and global kill switches work; a change reaches an open tab on focus |
 | `smoke` | `scripts/smoke.mjs` passes against a correctly configured stack |
+| `demo` | "Try the demo" opens a private sample board in one click, and `?demo=1` starts it by itself |
 
 ## Writing a scenario
 

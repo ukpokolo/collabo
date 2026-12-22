@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -37,6 +39,15 @@ class AppServiceProvider extends ServiceProvider
         if ($proxies = config('app.trusted_proxies')) {
             TrustProxies::at($proxies);
         }
+
+        // Demo accounts have made-up addresses, so nothing is ever mailed to them.
+        Event::listen(function (MessageSending $event) {
+            foreach ($event->message->getTo() as $address) {
+                if (str_ends_with(strtolower($address->getAddress()), '@'.User::DEMO_DOMAIN)) {
+                    return false;
+                }
+            }
+        });
 
         $this->configureRateLimiting();
     }
@@ -78,6 +89,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth-register', fn (Request $request) => [
             Limit::perMinute(5)->by($request->ip()),
             Limit::perHour(5)->by('register-address|'.$address($request)),
+        ]);
+
+        // Each demo writes a few dozen rows. The second bucket caps the total,
+        // because a client can invent its IP.
+        RateLimiter::for('auth-demo', fn (Request $request) => [
+            Limit::perMinute(5)->by('demo|'.$request->ip()),
+            Limit::perHour(120)->by('demo-everyone'),
         ]);
 
         RateLimiter::for('auth-google', fn (Request $request) => Limit::perMinute(10)
