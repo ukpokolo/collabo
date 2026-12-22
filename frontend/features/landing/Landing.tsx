@@ -124,7 +124,10 @@ export function Landing() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6">
           <Logo onDark />
           <p>Built with Next.js, Laravel and Reverb.</p>
-          <Link href="/login" className="font-semibold text-white hover:underline">Sign in</Link>
+          <nav className="flex gap-4">
+            <Link href="/privacy" className="hover:underline">Privacy</Link>
+            <Link href="/login" className="font-semibold text-white hover:underline">Sign in</Link>
+          </nav>
         </div>
       </footer>
     </div>
