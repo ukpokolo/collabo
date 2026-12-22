@@ -62,7 +62,7 @@ function CreateFirstBoard() {
     <div className="grid flex-1 place-items-center p-4">
       <Card className="w-full max-w-md space-y-4 p-6">
         <div>
-          <h1 className="text-lg font-semibold text-foreground">Create your first board</h1>
+          <h1 className="text-2xl font-bold text-foreground">Create your first board</h1>
           <p className="mt-1 text-sm text-foreground-muted">
             Boards hold your tasks. You can invite teammates to a board later.
           </p>

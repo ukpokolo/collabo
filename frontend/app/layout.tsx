@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { AppProviders } from '@/providers/AppProviders';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/figtree';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Collabo — Real-time Kanban',
-  description: 'Laravel + Reverb + Next.js real-time kanban board',
+  title: 'Collabo | Work your team can watch move',
+  description: 'A real-time board for teams: tasks, comments and checklists that update on every screen at once.',
 };
 
 export default function RootLayout({
@@ -14,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="bg-slate-50 text-slate-900 antialiased">
+      <body className="bg-background font-sans text-foreground antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

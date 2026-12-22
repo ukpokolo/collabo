@@ -99,6 +99,14 @@ export function useCreateTask() {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         assignee: null,
+        priority: input.priority ?? 'medium',
+        due_date: input.due_date ?? null,
+        labels: input.labels ?? null,
+        links: input.links ?? null,
+        checklist: input.checklist ?? null,
+        created_by: null,
+        liked_by: [],
+        comments_count: 0,
       };
 
       patchLists(client, boardId, (tasks) => [optimistic, ...tasks]);

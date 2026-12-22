@@ -17,8 +17,8 @@ export const COLUMNS: readonly ColumnConfig[] = [
   {
     key: 'in_progress',
     label: 'In Progress',
-    dot: 'bg-blue-500',
-    dropTint: 'bg-blue-500/5 ring-blue-400/40',
+    dot: 'bg-accent',
+    dropTint: 'bg-amber-500/10 ring-amber-400/50',
   },
   {
     key: 'done',

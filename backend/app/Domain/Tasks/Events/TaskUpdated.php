@@ -40,6 +40,12 @@ class TaskUpdated implements ShouldBroadcast
 
     public function broadcastWith(): array
     {
+        // The queue worker re-reads the model, which drops counts loaded with
+        // loadCount(), so load the card data again before serialising.
+        if ($this->task instanceof Task) {
+            $this->task->loadCard();
+        }
+
         return [
             'type' => $this->type,
             'task' => $this->task,

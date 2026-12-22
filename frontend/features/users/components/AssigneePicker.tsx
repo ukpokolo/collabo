@@ -14,6 +14,8 @@ interface AssigneePickerProps {
   assignee: User | null;
   onChange: (userId: number | null) => void;
   showSearch?: boolean;
+  /** Just the avatar as the trigger, for tight spaces like a card. */
+  compact?: boolean;
 }
 
 export function AssigneePicker({
@@ -22,6 +24,7 @@ export function AssigneePicker({
   assignee,
   onChange,
   showSearch = true,
+  compact = false,
 }: AssigneePickerProps) {
   const { ref, open, toggle, close } = useDismissable();
   const [query, setQuery] = useState('');
@@ -47,33 +50,58 @@ export function AssigneePicker({
 
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={toggle}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-md border border-line bg-surface px-2 py-1.5 text-left transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-      >
-        {selected ? (
-          <Avatar name={selected.name} size="lg" />
-        ) : (
-          <span className="grid h-8 w-8 place-items-center rounded-full border border-dashed border-line-strong text-foreground-subtle">
-            <UserCircle2 className="h-4 w-4" />
-          </span>
-        )}
-        <span
-          className={cn(
-            'min-w-0 flex-1 truncate text-sm',
-            selected ? 'text-foreground' : 'text-foreground-subtle',
-          )}
+      {compact ? (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={selected ? `Assigned to ${selected.name}` : 'Assign someone'}
+          title={selected ? selected.name : 'Assign someone'}
+          className="grid rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
-          {selected?.name ?? 'Unassigned'}
-        </span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-foreground-subtle" />
-      </button>
+          {selected ? (
+            <Avatar name={selected.name} size="sm" />
+          ) : (
+            <span className="grid h-6 w-6 place-items-center rounded-full border border-dashed border-line-strong text-foreground-subtle">
+              <UserCircle2 className="h-3.5 w-3.5" />
+            </span>
+          )}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          className="flex w-full items-center gap-2 rounded-md border border-line bg-surface px-2 py-1.5 text-left transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          {selected ? (
+            <Avatar name={selected.name} size="lg" />
+          ) : (
+            <span className="grid h-8 w-8 place-items-center rounded-full border border-dashed border-line-strong text-foreground-subtle">
+              <UserCircle2 className="h-4 w-4" />
+            </span>
+          )}
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate text-sm',
+              selected ? 'text-foreground' : 'text-foreground-subtle',
+            )}
+          >
+            {selected?.name ?? 'Unassigned'}
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-foreground-subtle" />
+        </button>
+      )}
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full animate-fade-in overflow-hidden rounded-lg border border-line bg-surface shadow-lg">
+        <div
+          className={cn(
+            'absolute z-50 mt-1 animate-fade-in overflow-hidden rounded-lg border border-line bg-surface shadow-lg',
+            compact ? 'right-0 w-56' : 'w-full',
+          )}
+        >
           {showSearch && (
             <div className="border-b border-line bg-surface px-2 py-1.5">
               <div className="flex items-center gap-2 rounded-md bg-surface-muted px-2 py-1.5">

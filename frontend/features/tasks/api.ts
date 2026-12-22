@@ -1,5 +1,6 @@
 import { http } from '@/lib/http';
 import type {
+  Comment,
   CreateTaskInput,
   Task,
   TaskFilters,
@@ -45,4 +46,22 @@ export const tasksApi = {
     http<Task>(`/api/tasks/${id}`, { method: 'PUT', body: input }),
 
   remove: (id: number) => http<{ message: string }>(`/api/tasks/${id}`, { method: 'DELETE' }),
+
+  setLiked: (id: number, liked: boolean) =>
+    http<Task>(`/api/tasks/${id}/like`, { method: liked ? 'POST' : 'DELETE' }),
+
+  comments: (id: number, signal?: AbortSignal) =>
+    http<Comment[]>(`/api/tasks/${id}/comments`, { signal }),
+
+  addComment: (id: number, body: string) =>
+    http<Comment>(`/api/tasks/${id}/comments`, { method: 'POST', body: { body } }),
+
+  editComment: (commentId: number, body: string) =>
+    http<Comment>(`/api/comments/${commentId}`, { method: 'PUT', body: { body } }),
+
+  removeComment: (commentId: number) =>
+    http<{ message: string }>(`/api/comments/${commentId}`, { method: 'DELETE' }),
+
+  setCommentLiked: (commentId: number, liked: boolean) =>
+    http<Comment>(`/api/comments/${commentId}/like`, { method: liked ? 'POST' : 'DELETE' }),
 };

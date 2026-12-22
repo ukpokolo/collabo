@@ -1,11 +1,15 @@
 'use client';
 
-import { CalendarDays, LayoutGrid, List, Loader2, Menu, Search } from 'lucide-react';
+import { CalendarDays, LayoutGrid, List, Loader2, Menu, Plus, Search } from 'lucide-react';
 import { PresenceStack } from '@/features/presence/components/PresenceStack';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { AssigneeFilter } from '@/features/board/components/AssigneeFilter';
 import { BoardSwitcher } from '@/features/board/components/BoardSwitcher';
 import { IconButton } from '@/components/ui/IconButton';
+import { Button } from '@/components/ui/Button';
+import { useCurrentBoard } from '@/features/board/hooks/useBoards';
+import { canWriteTasks } from '@/features/board/types';
+import { useUiStore } from '@/store/useUiStore';
 import { useBoardStore } from '@/features/board/store';
 import { useFlags } from '@/features/flags/hooks/useFlag';
 import type { FlagName } from '@/features/flags/definitions';
@@ -27,6 +31,8 @@ const VIEWS: ReadonlyArray<{
 export function TopBar({ searching = false }: { searching?: boolean }) {
   const { search, setSearch, setMobileNavOpen } = useBoardStore();
   const { data: flags } = useFlags();
+  const { data: board } = useCurrentBoard();
+  const openNewTask = useUiStore((state) => state.openNewTask);
   const views = VIEWS.filter((view) => !view.flag || flags?.[view.flag] === true);
 
   return (
@@ -46,6 +52,17 @@ export function TopBar({ searching = false }: { searching?: boolean }) {
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <PresenceStack />
+          {canWriteTasks(board?.role) && (
+            <Button
+              size="sm"
+              aria-label="New task"
+              className="lg:hidden"
+              onClick={() => openNewTask({ boardId: board!.id })}
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">New task</span>
+            </Button>
+          )}
           <UserMenu />
         </div>
       </div>

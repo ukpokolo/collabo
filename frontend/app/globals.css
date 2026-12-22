@@ -4,42 +4,49 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 232 40% 97%;
     --surface: 0 0% 100%;
-    --surface-muted: 210 40% 96%;
-    --surface-sunken: 214 32% 94%;
+    --surface-muted: 232 34% 94%;
+    --surface-sunken: 231 30% 91%;
 
-    --foreground: 222 47% 11%;
-    --muted-foreground: 215 16% 47%;
-    --subtle-foreground: 215 20% 65%;
+    --foreground: 235 48% 16%;
+    --muted-foreground: 233 17% 40%;
+    --subtle-foreground: 232 13% 56%;
 
-    --border: 214 32% 91%;
-    --border-strong: 213 27% 84%;
+    --border: 231 28% 89%;
+    --border-strong: 231 22% 79%;
 
-    --primary: 258 90% 60%;
-    --primary-hover: 258 82% 52%;
-    --primary-soft: 255 92% 96%;
+    --primary: 235 68% 55%;
+    --primary-hover: 235 66% 47%;
+    --primary-soft: 232 100% 96%;
     --primary-foreground: 0 0% 100%;
 
-    --danger: 350 89% 60%;
-    --danger-soft: 356 100% 97%;
-    --danger-foreground: 350 74% 34%;
+    /* Ink is the deep field (sidebar, hero bands); marigold is what stands out on it. */
+    --ink: 236 54% 17%;
+    --ink-soft: 235 46% 25%;
+    --accent: 40 100% 56%;
+    --accent-hover: 37 100% 51%;
+    --coral: 358 92% 64%;
 
-    --success: 160 84% 39%;
-    --success-soft: 152 76% 96%;
-    --success-foreground: 163 88% 24%;
+    --danger: 350 80% 55%;
+    --danger-soft: 356 100% 97%;
+    --danger-foreground: 350 74% 36%;
+
+    --success: 161 84% 35%;
+    --success-soft: 152 70% 94%;
+    --success-foreground: 163 88% 22%;
 
     --warning: 38 92% 50%;
-    --warning-soft: 48 100% 96%;
-    --warning-foreground: 26 90% 31%;
+    --warning-soft: 44 100% 93%;
+    --warning-foreground: 26 90% 30%;
 
-    --sidebar: 222 47% 11%;
-    --sidebar-hover: 217 33% 17%;
-    --sidebar-foreground: 215 20% 65%;
-    --sidebar-foreground-strong: 210 40% 98%;
+    --sidebar: 236 54% 17%;
+    --sidebar-hover: 235 46% 25%;
+    --sidebar-foreground: 232 38% 76%;
+    --sidebar-foreground-strong: 0 0% 100%;
 
-    --ring: 258 90% 66%;
-    --radius: 0.5rem;
+    --ring: 235 80% 62%;
+    --radius: 0.625rem;
   }
 
   * {
@@ -47,6 +54,7 @@
   }
 
   html {
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
@@ -86,4 +94,79 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+}
+
+/* Display face for headings. */
+@layer base {
+  h1,
+  h2 {
+    font-family: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Illustration motion (sign-in art and landing page). */
+.art-float { animation: art-float 7s ease-in-out infinite; }
+.art-cursor-a { animation: art-cursor-a 9s cubic-bezier(0.6, 0, 0.25, 1) infinite; }
+.art-cursor-b { animation: art-cursor-b 11s cubic-bezier(0.6, 0, 0.25, 1) infinite; }
+.art-carried { animation: art-carried 9s cubic-bezier(0.6, 0, 0.25, 1) infinite; }
+.art-check { stroke-dasharray: 24; animation: art-check 9s ease-out infinite; }
+.art-pop { transform-box: fill-box; transform-origin: center; animation: art-pop 9s ease-out infinite; }
+.art-bubble { transform-box: fill-box; transform-origin: left bottom; animation: art-bubble 11s ease-out infinite; }
+.art-flow { stroke-dasharray: 6 10; animation: art-flow 1.4s linear infinite; }
+.art-ring { transform-box: fill-box; transform-origin: top center; animation: art-ring 4s ease-in-out infinite; }
+
+/* Strokes that draw themselves once their section scrolls into view. */
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.in-view .draw { animation: draw 0.7s ease-out forwards; }
+.rise { opacity: 0; }
+.in-view .rise { animation: rise 0.45s ease-out forwards; }
+
+@keyframes art-float { 50% { transform: translateY(-8px); } }
+@keyframes art-cursor-a {
+  0%, 12% { transform: translate(150px, 430px); }
+  30% { transform: translate(128px, 286px); }
+  52%, 84% { transform: translate(318px, 362px); }
+  100% { transform: translate(150px, 430px); }
+}
+@keyframes art-carried {
+  0%, 30% { transform: translate(0, 0) rotate(0); }
+  40% { transform: translate(70px, 20px) rotate(4deg); }
+  52%, 92% { transform: translate(190px, 76px) rotate(0); }
+  96% { opacity: 0; transform: translate(190px, 76px); }
+  97% { opacity: 0; transform: translate(0, 0); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes art-cursor-b {
+  0%, 20% { transform: translate(470px, 180px); }
+  45%, 70% { transform: translate(408px, 250px); }
+  100% { transform: translate(470px, 180px); }
+}
+@keyframes art-check { 0%, 55% { stroke-dashoffset: 24; } 64%, 94% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 24; } }
+@keyframes art-pop { 0%, 60% { transform: scale(0); } 66% { transform: scale(1.25); } 70%, 94% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes art-bubble { 0%, 46% { transform: scale(0); } 52%, 92% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes art-flow { to { stroke-dashoffset: -32; } }
+@keyframes art-ring { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 80% { transform: rotate(-12deg); } 85% { transform: rotate(7deg); } 90% { transform: rotate(-4deg); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* A demo card landing in a new column. */
+.demo-arrive { animation: demo-arrive 0.9s ease-out; }
+@keyframes demo-arrive {
+  0% { transform: translateY(-12px) rotate(3deg); box-shadow: 0 16px 30px -12px rgb(22 26 70 / 0.45); }
+  40% { transform: none; box-shadow: 0 0 0 3px #3D47D9; }
+  100% { box-shadow: 0 0 0 3px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-arrive { animation: none; }
+  .sync-packets { display: none; }
+  .art-float, .art-cursor-a, .art-cursor-b, .art-carried, .art-check,
+  .art-pop, .art-bubble, .art-flow, .art-ring { animation: none; }
+  .art-cursor-a { transform: translate(318px, 362px); }
+  .art-cursor-b { transform: translate(408px, 250px); }
+  .art-check { stroke-dashoffset: 0; }
+  .draw { stroke-dashoffset: 0; }
+  .rise { opacity: 1; }
+  .in-view .draw, .in-view .rise { animation: none; }
 }

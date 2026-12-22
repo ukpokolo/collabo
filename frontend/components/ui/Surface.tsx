@@ -52,7 +52,7 @@ export function SectionLabel({ className, children }: { className?: string; chil
   return (
     <h2
       className={cn(
-        'text-xs font-semibold uppercase tracking-wide text-foreground-muted',
+        'font-sans text-[13px] font-semibold tracking-normal text-foreground-muted',
         className,
       )}
     >

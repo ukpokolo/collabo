@@ -27,6 +27,7 @@ import {
   useUpdateTask,
 } from '@/features/tasks/hooks/useTasks';
 import { Alert } from '@/components/ui/Alert';
+import { useLikeTask } from '@/features/tasks/hooks/useLikeTask';
 import { useTaskBroadcast } from '@/features/tasks/hooks/useTaskBroadcast';
 import { usePresence } from '@/features/presence/hooks/usePresence';
 import { useBoardMembers, useCurrentBoard } from '@/features/board/hooks/useBoards';
@@ -52,6 +53,7 @@ export function Board({ filters = {} }: { filters?: TaskFilters }) {
   const { mutate: createTask } = useCreateTask();
   const { mutate: updateTask } = useUpdateTask();
   const { mutate: deleteTask } = useDeleteTask();
+  const { mutate: likeTask } = useLikeTask();
 
   useTaskBroadcast();
   usePresence();
@@ -93,7 +95,7 @@ export function Board({ filters = {} }: { filters?: TaskFilters }) {
     return (
       <div className="flex gap-4 overflow-x-auto p-3 sm:p-5">
         {COLUMNS.map((column) => (
-          <div key={column.key} className="w-[85vw] shrink-0 space-y-2 sm:w-[300px]">
+          <div key={column.key} className="w-[85vw] shrink-0 space-y-2 sm:w-[310px]">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-[160px] rounded-xl" />
           </div>
@@ -143,6 +145,7 @@ export function Board({ filters = {} }: { filters?: TaskFilters }) {
             onDelete={(id) => deleteTask(id)}
             onOpen={(id) => router.push(`/tasks/${id}`)}
             onAssigneeChange={(id, assigned_to) => updateTask({ id, input: { assigned_to } })}
+            onLike={(task, liked) => likeTask({ task, liked })}
           />
         ))}
       </div>

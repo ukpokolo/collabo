@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useBoardStore } from '@/features/board/store';
+import { useBoardId } from '@/features/board/context';
+import { useUiStore } from '@/store/useUiStore';
 import type { TaskStatus } from '@/features/tasks/types';
 
 interface AddTaskComposerProps {
@@ -12,17 +14,24 @@ interface AddTaskComposerProps {
 }
 
 export function AddTaskComposer({ status, onCreate }: AddTaskComposerProps) {
+  const boardId = useBoardId();
   const { composerColumn, openComposer, closeComposer } = useBoardStore();
   const [title, setTitle] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const openNewTask = useUiStore((state) => state.openNewTask);
 
   const open = composerColumn === status;
+  // Set while the text is being handed to the full dialog, so blur doesn't save it too.
+  const handingOff = useRef(false);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (!open) return;
+    handingOff.current = false;
+    inputRef.current?.focus();
   }, [open]);
 
   const submit = () => {
+    if (handingOff.current) return;
     const trimmed = title.trim();
     if (!trimmed) {
       closeComposer();
@@ -69,9 +78,21 @@ export function AddTaskComposer({ status, onCreate }: AddTaskComposerProps) {
         className="w-full resize-none bg-transparent text-sm text-foreground outline-none placeholder:text-foreground-subtle"
       />
       <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="hidden text-[10px] text-foreground-subtle sm:inline">
-          Enter to save · Esc to cancel
-        </span>
+        <button
+          type="button"
+          // Keep focus in the box, or its blur would save the card first.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            const draft = title.trim();
+            handingOff.current = true;
+            setTitle('');
+            closeComposer();
+            openNewTask({ boardId, status, title: draft });
+          }}
+          className="text-xs font-semibold text-primary hover:underline"
+        >
+          Add details
+        </button>
         <Button
           size="sm"
           onMouseDown={(event) => event.preventDefault()}

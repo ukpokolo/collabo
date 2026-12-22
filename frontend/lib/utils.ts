@@ -49,3 +49,34 @@ export function relativeTime(iso: string): string {
   if (seconds < 86_400) return `${Math.floor(seconds / 3600)}h ago`;
   return `${Math.floor(seconds / 86_400)}d ago`;
 }
+
+/** A label keeps the same colour everywhere it appears. */
+export function labelColor(label: string): string {
+  const palette = [
+    'bg-indigo-100 text-indigo-800',
+    'bg-amber-100 text-amber-900',
+    'bg-emerald-100 text-emerald-800',
+    'bg-rose-100 text-rose-800',
+    'bg-sky-100 text-sky-800',
+    'bg-fuchsia-100 text-fuchsia-800',
+  ];
+
+  let hash = 0;
+  for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) >>> 0;
+
+  return palette[hash % palette.length]!;
+}
+
+/** "example.com/docs" becomes a working link; only http and https are allowed. */
+export function normaliseUrl(input: string): string | null {
+  const value = input.trim();
+  if (!value) return null;
+
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.hostname.includes('.') || url.hostname === 'localhost' ? url.href : null;
+  } catch {
+    return null;
+  }
+}

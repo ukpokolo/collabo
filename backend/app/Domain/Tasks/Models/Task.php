@@ -27,6 +27,11 @@ class Task extends Model
         self::STATUS_DONE,
     ];
 
+    public const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
+
+    /** Relations every serialised task needs; load these to avoid N+1s. */
+    public const CARD_RELATIONS = ['assignee', 'likes'];
+
     // Factory discovery is namespace-based and does not know about Domain/.
     protected static function newFactory(): TaskFactory
     {
@@ -43,7 +48,22 @@ class Task extends Model
         'description',
         'status',
         'assigned_to',
+        'priority',
+        'due_date',
+        'labels',
+        'links',
+        'checklist',
+        'created_by',
     ];
+
+    // Mirrors the column defaults so a freshly created model serialises fully.
+    protected $attributes = ['priority' => 'medium'];
+
+    // Clients get the ids of who liked a task, never a "liked by me" flag: the
+    // same payload is broadcast to everyone on the board.
+    protected $hidden = ['likes'];
+
+    protected $appends = ['liked_by'];
 
     /**
      * Get the attributes that should be cast.
@@ -55,6 +75,10 @@ class Task extends Model
         return [
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
+            'due_date' => 'date:Y-m-d',
+            'labels' => 'array',
+            'links' => 'array',
+            'checklist' => 'array',
         ];
     }
 
@@ -69,6 +93,28 @@ class Task extends Model
     public function assignee()
     {
         return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function likes()
+    {
+        return $this->hasMany(TaskLike::class);
+    }
+
+    /** @return array<int, int> */
+    public function getLikedByAttribute(): array
+    {
+        return $this->likes->pluck('user_id')->values()->all();
+    }
+
+    /** Load what a serialised task carries: assignee, likes and comment count. */
+    public function loadCard(): static
+    {
+        return $this->load(self::CARD_RELATIONS)->loadCount('comments');
     }
 
     /**

@@ -53,6 +53,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('board-members', fn (Request $request) => Limit::perMinute(20)
             ->by((string) $request->user()?->id));
 
+        // Likes and comments are cheap to send and each one broadcasts.
+        RateLimiter::for('social', fn (Request $request) => Limit::perMinute(90)
+            ->by('social|'.$request->user()?->id));
+
+        RateLimiter::for('account', fn (Request $request) => Limit::perMinute(6)
+            ->by('account|'.$request->user()?->id));
+
         // Every limit below pairs an IP-keyed bucket with one keyed on the address
         // alone. With forwarded headers trusted a client can invent its IP, so the
         // address-only bucket is what actually bounds guessing and mail volume. The

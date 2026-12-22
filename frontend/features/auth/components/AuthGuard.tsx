@@ -28,7 +28,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
       <div className="grid min-h-[100dvh] place-items-center bg-background">
         <div className="flex items-center gap-2 text-sm text-foreground-muted">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Loading your board…
+          Loading your work…
         </div>
       </div>
     );

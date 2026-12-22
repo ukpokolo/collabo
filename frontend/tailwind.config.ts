@@ -41,6 +41,9 @@ const config: Config = {
           soft: token('primary-soft'),
           foreground: token('primary-foreground'),
         },
+        ink: { DEFAULT: token('ink'), soft: token('ink-soft') },
+        accent: { DEFAULT: token('accent'), hover: token('accent-hover') },
+        coral: token('coral'),
         danger: {
           DEFAULT: token('danger'),
           soft: token('danger-soft'),
@@ -70,7 +73,8 @@ const config: Config = {
         DEFAULT: token('ring'),
       },
       fontFamily: {
-        sans: ['ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+        sans: ['Figtree Variable', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Bricolage Grotesque Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         'fade-in': {

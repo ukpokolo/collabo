@@ -33,6 +33,7 @@ export function useTaskBroadcast() {
         reconnecting = false;
         client.invalidateQueries({ queryKey: taskKeys.board(boardId) });
         client.invalidateQueries({ queryKey: ['task'] });
+        client.invalidateQueries({ queryKey: ['comments'] });
       } else if (current !== 'connected') {
         reconnecting = true;
       }
@@ -45,6 +46,8 @@ export function useTaskBroadcast() {
         client.removeQueries({ queryKey: taskKeys.detail(event.task.id) });
       } else {
         client.setQueryData<Task>(taskKeys.detail(event.task.id), event.task);
+        // Comments and their likes ride on this same event.
+        client.invalidateQueries({ queryKey: taskKeys.comments(event.task.id) });
       }
 
       client.setQueriesData<Task[]>({ queryKey: taskKeys.board(boardId) }, (current) => {

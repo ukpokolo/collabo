@@ -6,6 +6,11 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check, Trash2 } from 'lucide-react';
 import { AssigneePicker } from '@/features/users/components/AssigneePicker';
 import { StatusSelect } from '@/features/tasks/components/StatusSelect';
+import { Comments } from '@/features/tasks/components/Comments';
+import { ChecklistEditor, inputClass, LabelsEditor, LinksEditor } from '@/features/tasks/components/editors';
+import { LikeButton } from '@/features/tasks/components/LikeButton';
+import { PriorityPicker } from '@/features/tasks/components/PriorityPicker';
+import { useLikeTask } from '@/features/tasks/hooks/useLikeTask';
 import { PresenceStack } from '@/features/presence/components/PresenceStack';
 import { Button } from '@/components/ui/Button';
 import { SectionLabel, Skeleton } from '@/components/ui/Surface';
@@ -17,7 +22,7 @@ import { useDeleteTask, useUpdateTask } from '@/features/tasks/hooks/useTasks';
 import { useTaskBroadcast } from '@/features/tasks/hooks/useTaskBroadcast';
 import { usePresence } from '@/features/presence/hooks/usePresence';
 import { ApiError } from '@/lib/http';
-import { relativeTime } from '@/lib/utils';
+import { cn, relativeTime } from '@/lib/utils';
 import type { Task, TaskStatus, UpdateTaskInput } from '@/features/tasks/types';
 
 function DetailHeader({ children }: { children?: React.ReactNode }) {
@@ -127,15 +132,16 @@ function TaskDetailBody({ task }: { task: Task }) {
   useTaskBroadcast();
   usePresence();
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
+  const { mutate: likeTask } = useLikeTask();
+
+  const [title, setTitle] = useState(task.title);
+  const [description, setDescription] = useState(task.description ?? '');
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (!task) return;
     setTitle(task.title);
     setDescription(task.description ?? '');
-  }, [task?.id, task?.title, task?.description]);
+  }, [task.id, task.title, task.description]);
 
   const commit = (patch: UpdateTaskInput) => {
     updateTask({ id: taskId, input: patch });
@@ -148,9 +154,9 @@ function TaskDetailBody({ task }: { task: Task }) {
       <DetailHeader>
         <div className="flex min-w-0 items-center gap-3">
           <BackLink boardId={task.board_id} />
-          <span className="font-mono text-xs text-foreground-subtle">#{task.id}</span>
+          <span className="truncate text-sm text-foreground-subtle">{board?.name}</span>
           {saved && (
-            <span className="flex animate-fade-in items-center gap-1 text-xs font-medium text-success-foreground">
+            <span role="status" className="flex animate-fade-in items-center gap-1 text-xs font-semibold text-success-foreground">
               <Check className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Saved</span>
             </span>
@@ -159,11 +165,20 @@ function TaskDetailBody({ task }: { task: Task }) {
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <PresenceStack />
+          <LikeButton
+            likedBy={task.liked_by}
+            subject="this task"
+            disabled={readOnly}
+            onToggle={(liked) => likeTask({ task, liked })}
+            className="text-sm"
+          />
           {!readOnly && (
             <Button
               variant="danger"
               size="sm"
+              aria-label="Delete"
               onClick={() => {
+                if (!window.confirm(`Delete "${task.title}"?`)) return;
                 deleteTask(task.id);
                 router.push(`/boards/${task.board_id}`);
               }}
@@ -176,23 +191,30 @@ function TaskDetailBody({ task }: { task: Task }) {
       </DetailHeader>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto grid w-full max-w-5xl gap-6 p-4 sm:p-8 lg:grid-cols-[1fr_260px] lg:gap-8">
-          <div className="min-w-0 space-y-6">
-            <input
-              value={title}
-              readOnly={readOnly}
-              onChange={(event) => setTitle(event.target.value)}
-              onBlur={() => title.trim() && title !== task.title && commit({ title: title.trim() })}
-              aria-label="Task title"
-              className="w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-xl font-semibold text-foreground outline-none transition-colors hover:border-line focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20 sm:text-2xl"
-            />
-
-            <section>
-              <SectionLabel className="mb-2 px-2">Description</SectionLabel>
+        <div className="mx-auto grid w-full max-w-5xl gap-8 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="min-w-0 space-y-8">
+            <div className="space-y-4">
               <textarea
-                rows={10}
+                rows={1}
+                value={title}
+                readOnly={readOnly}
+                maxLength={255}
+                onChange={(event) => setTitle(event.target.value.replace(/\n/g, ' '))}
+                onBlur={() => title.trim() && title !== task.title && commit({ title: title.trim() })}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    event.currentTarget.blur();
+                  }
+                }}
+                aria-label="Task title"
+                className="w-full resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-2xl font-bold leading-tight text-foreground outline-none [field-sizing:content] enabled:hover:border-line focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20 sm:text-3xl"
+              />
+              <textarea
+                rows={5}
                 readOnly={readOnly}
                 value={description}
+                maxLength={10000}
                 onChange={(event) => setDescription(event.target.value)}
                 onBlur={() =>
                   description !== (task.description ?? '') &&
@@ -200,33 +222,75 @@ function TaskDetailBody({ task }: { task: Task }) {
                 }
                 placeholder="Add a more detailed description…"
                 aria-label="Task description"
-                className="w-full resize-y rounded-md border border-line bg-surface px-3 py-2 text-sm leading-relaxed text-foreground outline-none transition-colors placeholder:text-foreground-subtle focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className={cn(inputClass, 'resize-y leading-relaxed')}
               />
-              <p className="mt-1 px-2 text-[11px] text-foreground-subtle">
-                Changes save when you click away.
-              </p>
+            </div>
+
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold">Checklist</h2>
+              <ChecklistEditor
+                value={task.checklist ?? []}
+                readOnly={readOnly}
+                onChange={(checklist) => commit({ checklist })}
+              />
             </section>
+
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold">Links</h2>
+              <LinksEditor
+                value={task.links ?? []}
+                readOnly={readOnly}
+                onChange={(links) => commit({ links })}
+              />
+            </section>
+
+            <Comments task={task} readOnly={readOnly} isOwner={board?.role === 'owner'} />
           </div>
 
-          <aside className="space-y-6">
-            <fieldset disabled={readOnly} className="space-y-6 disabled:opacity-60">
-            <section>
-              <SectionLabel className="mb-2">Status</SectionLabel>
-              <StatusSelect
-                value={task.status}
-                onChange={(status: TaskStatus) => commit({ status })}
-              />
-            </section>
+          <aside className="space-y-5 lg:border-l lg:border-line lg:pl-6">
+            <fieldset disabled={readOnly} className="space-y-5 disabled:opacity-60">
+              <section>
+                <SectionLabel className="mb-2">Status</SectionLabel>
+                <StatusSelect
+                  value={task.status}
+                  onChange={(status: TaskStatus) => commit({ status })}
+                />
+              </section>
 
-            <section>
-              <SectionLabel className="mb-2">Assignee</SectionLabel>
-              <AssigneePicker
-                users={users ?? []}
-                value={task.assigned_to}
-                assignee={task.assignee}
-                onChange={(assigned_to) => commit({ assigned_to })}
-              />
-            </section>
+              <section>
+                <SectionLabel className="mb-2">Assignee</SectionLabel>
+                <AssigneePicker
+                  users={users ?? []}
+                  value={task.assigned_to}
+                  assignee={task.assignee}
+                  onChange={(assigned_to) => commit({ assigned_to })}
+                />
+              </section>
+
+              <section>
+                <SectionLabel className="mb-2">Priority</SectionLabel>
+                <PriorityPicker value={task.priority} onChange={(priority) => commit({ priority })} />
+              </section>
+
+              <section>
+                <SectionLabel className="mb-2">Due date</SectionLabel>
+                <input
+                  type="date"
+                  value={task.due_date ?? ''}
+                  onChange={(event) => commit({ due_date: event.target.value || null })}
+                  aria-label="Due date"
+                  className={inputClass}
+                />
+              </section>
+
+              <section>
+                <SectionLabel className="mb-2">Labels</SectionLabel>
+                <LabelsEditor
+                  value={task.labels ?? []}
+                  readOnly={readOnly}
+                  onChange={(labels) => commit({ labels })}
+                />
+              </section>
             </fieldset>
 
             <section className="space-y-2 border-t border-line pt-4 text-xs text-foreground-muted">
@@ -238,10 +302,7 @@ function TaskDetailBody({ task }: { task: Task }) {
                 <span>Updated</span>
                 <span className="text-foreground">{relativeTime(task.updated_at)}</span>
               </div>
-              <div className="flex justify-between gap-2">
-                <span>ID</span>
-                <span className="font-mono text-foreground">#{task.id}</span>
-              </div>
+              <p className="pt-1 text-foreground-subtle">Changes save as you make them.</p>
             </section>
           </aside>
         </div>

@@ -11,4 +11,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::group([], app_path('Domain/Boards/routes.php'));
     Route::group([], app_path('Domain/Features/routes.php'));
     Route::group([], app_path('Domain/Tasks/routes.php'));
+    Route::group([], app_path('Domain/Activity/routes.php'));
+    Route::group([], app_path('Domain/Workspace/routes.php'));
+    Route::group([], app_path('Domain/Users/routes.php'));
 });

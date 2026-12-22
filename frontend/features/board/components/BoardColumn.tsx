@@ -1,7 +1,7 @@
 'use client';
 
 import { useDroppable } from '@dnd-kit/core';
-import { MoreHorizontal, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { TaskCard } from '@/features/tasks/components/TaskCard';
 import { AddTaskComposer } from '@/features/tasks/components/AddTaskComposer';
 import { Badge } from '@/components/ui/Surface';
@@ -21,6 +21,7 @@ interface BoardColumnProps {
   onDelete: (id: number) => void;
   onOpen: (id: number) => void;
   onAssigneeChange?: (id: number, assigned_to: number | null) => void;
+  onLike?: (task: Task, liked: boolean) => void;
 }
 
 export function BoardColumn({
@@ -32,6 +33,7 @@ export function BoardColumn({
   onDelete,
   onOpen,
   onAssigneeChange,
+  onLike,
 }: BoardColumnProps) {
   const openComposer = useBoardStore((state) => state.openComposer);
 
@@ -41,13 +43,13 @@ export function BoardColumn({
 
   return (
     <section
-      className="flex w-[85vw] shrink-0 snap-start flex-col sm:w-[300px]"
+      className="flex w-[85vw] shrink-0 snap-start flex-col sm:w-[310px]"
       aria-label={column.label}
     >
       <div className="mb-2 flex items-center justify-between px-1">
         <div className="flex min-w-0 items-center gap-2">
           <span className={cn('h-2 w-2 shrink-0 rounded-full', column.dot)} />
-          <h2 className="truncate text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+          <h2 className="truncate font-display text-[15px] font-bold text-foreground">
             {column.label}
           </h2>
           <Badge>{tasks.length}</Badge>
@@ -62,9 +64,6 @@ export function BoardColumn({
               <Plus />
             </IconButton>
           )}
-          <IconButton label={`${column.label} options`} size="sm">
-            <MoreHorizontal />
-          </IconButton>
         </div>
       </div>
 
@@ -84,6 +83,7 @@ export function BoardColumn({
             onDelete={onDelete}
             onOpen={onOpen}
             onAssigneeChange={onAssigneeChange}
+            onLike={onLike}
           />
         ))}
 

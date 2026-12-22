@@ -2,6 +2,7 @@
 
 namespace App\Domain\Tasks\Http\Controllers;
 
+use App\Domain\Activity\Services\Notifier;
 use App\Domain\Boards\Models\Board;
 use App\Domain\Tasks\Events\TaskUpdated;
 use App\Domain\Tasks\Jobs\NotifyTaskCompleted;
@@ -32,7 +33,8 @@ class TaskController extends Controller
         ]);
 
         $page = $board->tasks()
-            ->with('assignee')
+            ->with(Task::CARD_RELATIONS)
+            ->withCount('comments')
             ->when($filters['search'] ?? null, function ($query, string $search) {
                 // Escape LIKE wildcards with an explicit ESCAPE character:
                 // SQLite has no default one, and Postgres LIKE is case-sensitive,
@@ -72,21 +74,23 @@ class TaskController extends Controller
         ]);
     }
 
-    public function store(Request $request, Board $board): JsonResponse
+    public function store(Request $request, Board $board, Notifier $notifier): JsonResponse
     {
         $this->authorize('writeTasks', $board);
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:10000'],
-            'status' => ['sometimes', 'string', 'in:'.implode(',', Task::STATUSES)],
-            'assigned_to' => ['nullable', 'integer', $this->boardMember($board)],
+            ...$this->detailRules($board),
         ]);
 
         $validated['status'] = $validated['status'] ?? Task::STATUS_TODO;
 
-        $task = $board->tasks()->create($validated);
-        $task->load('assignee');
+        $task = $board->tasks()->create([...$validated, 'created_by' => $request->user()->id]);
+        $task->loadCard();
+
+        if ($task->assigned_to) {
+            $notifier->assigned($task, $request->user());
+        }
 
         broadcast(new TaskUpdated($task, 'created', $board->id))->toOthers();
 
@@ -97,27 +101,30 @@ class TaskController extends Controller
     {
         $this->authorize('view', $task);
 
-        return response()->json($task->load('assignee'));
+        return response()->json($task->loadCard());
     }
 
-    public function update(Request $request, Task $task): JsonResponse
+    public function update(Request $request, Task $task, Notifier $notifier): JsonResponse
     {
         $this->authorize('update', $task);
 
         $validated = $request->validate([
             'title' => ['sometimes', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:10000'],
-            'status' => ['sometimes', 'string', 'in:'.implode(',', Task::STATUSES)],
-            'assigned_to' => ['nullable', 'integer', $this->boardMember($task->board)],
+            ...$this->detailRules($task->board),
         ]);
 
         $wasDone = $task->status === Task::STATUS_DONE;
+        $previousAssignee = $task->assigned_to;
 
         $task->update($validated);
-        $task->load('assignee');
+        $task->loadCard();
 
         if ($task->status === Task::STATUS_DONE && ! $wasDone && Feature::for($request->user())->active('notify-on-complete')) {
             NotifyTaskCompleted::dispatch($task, $request->user()->id);
+        }
+
+        if ($task->assigned_to && $task->assigned_to != $previousAssignee) {
+            $notifier->assigned($task, $request->user());
         }
 
         broadcast(new TaskUpdated($task, 'updated', $task->board_id))->toOthers();
@@ -137,6 +144,28 @@ class TaskController extends Controller
         broadcast(new TaskUpdated(['id' => $id], 'deleted', $boardId))->toOthers();
 
         return response()->json(['message' => 'Task deleted.']);
+    }
+
+    /** Everything but the title, which is required on create and optional on update. */
+    private function detailRules(Board $board): array
+    {
+        return [
+            'description' => ['nullable', 'string', 'max:10000'],
+            'status' => ['sometimes', 'string', 'in:'.implode(',', Task::STATUSES)],
+            'assigned_to' => ['nullable', 'integer', $this->boardMember($board)],
+            'priority' => ['sometimes', 'string', 'in:'.implode(',', Task::PRIORITIES)],
+            'due_date' => ['nullable', 'date_format:Y-m-d'],
+            'labels' => ['nullable', 'array', 'max:8'],
+            'labels.*' => ['required', 'string', 'max:24', 'distinct'],
+            'links' => ['nullable', 'array', 'max:10'],
+            // http and https only: a javascript: link would run on click.
+            'links.*.url' => ['required', 'string', 'max:2000', 'url:http,https'],
+            'links.*.title' => ['nullable', 'string', 'max:120'],
+            'checklist' => ['nullable', 'array', 'max:50'],
+            'checklist.*.id' => ['required', 'string', 'max:40'],
+            'checklist.*.text' => ['required', 'string', 'max:200'],
+            'checklist.*.done' => ['required', 'boolean'],
+        ];
     }
 
     /** An assignee must belong to the same board as the task. */

@@ -8,4 +8,6 @@ export const taskKeys = {
   // Rooted at 'task', not 'tasks': a prefix match on ['tasks'] would otherwise
   // hand a single object to the list updaters in useTasks.
   detail: (id: number) => ['task', id] as const,
+  // Deliberately not under ['task', id]: patching the task must not sweep its thread.
+  comments: (id: number) => ['comments', id] as const,
 };

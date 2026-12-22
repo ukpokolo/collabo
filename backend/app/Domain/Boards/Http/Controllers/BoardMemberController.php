@@ -2,6 +2,7 @@
 
 namespace App\Domain\Boards\Http\Controllers;
 
+use App\Domain\Activity\Services\Notifier;
 use App\Domain\Boards\Models\Board;
 use App\Domain\Users\Models\User;
 use App\Http\Controllers\Controller;
@@ -25,7 +26,7 @@ class BoardMemberController extends Controller
         );
     }
 
-    public function store(Request $request, Board $board): JsonResponse
+    public function store(Request $request, Board $board, Notifier $notifier): JsonResponse
     {
         $this->authorize('manageMembers', $board);
 
@@ -45,6 +46,7 @@ class BoardMemberController extends Controller
         }
 
         $board->members()->attach($user->id, ['role' => $data['role'] ?? Board::ROLE_MEMBER]);
+        $notifier->addedToBoard($board, $user, $request->user());
 
         return response()->json($this->present($board->members()->find($user->id)), Response::HTTP_CREATED);
     }
