@@ -67,6 +67,16 @@ export const authApi = {
       anonymous: true,
     }),
 
+  googleConfig: (signal?: AbortSignal) =>
+    http<{ client_id: string | null }>('/api/auth/google', { signal, anonymous: true }),
+
+  google: (credential: string) =>
+    http<AuthSuccess>('/api/auth/google', {
+      method: 'POST',
+      body: { credential },
+      anonymous: true,
+    }),
+
   me: (signal?: AbortSignal) => http<User>('/api/auth/user', { signal }),
 
   logout: () => http<{ message: string }>('/api/auth/logout', { method: 'POST' }),

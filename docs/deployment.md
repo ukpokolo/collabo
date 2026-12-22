@@ -170,3 +170,11 @@ The database contains email addresses and password hashes: do not put dumps in a
 ## When to leave the free plans
 
 The Render **Starter** plan removes the 15-minute sleep and gives a persistent service; that is the first thing to pay for if the cold starts bother people. Redis (queue and cache) and a separate worker service come after that, when the database queue becomes the bottleneck. Nothing in the code needs to change for any of those.
+
+## Continue with Google (optional)
+
+1. In Google Cloud Console, create a project, then under **Google Auth Platform** set up the consent screen (External) and publish it.
+2. Create an OAuth client of type **Web application**. Add the website's URL (for example `https://collabo.vercel.app`) under **Authorized JavaScript origins**. No redirect URI is needed.
+3. Set `GOOGLE_CLIENT_ID` on the API service to the client ID. The client secret is not used.
+
+The website asks the API whether to show the button, so it needs no setting of its own.

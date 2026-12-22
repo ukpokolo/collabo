@@ -18,11 +18,13 @@ const reverbOrigin = `${wsScheme}://${reverbHost}${reverbPort === defaultPort ? 
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
-  "style-src 'self' 'unsafe-inline'",
+  // The accounts.google.com entries are for "Continue with Google".
+  `script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client${isProd ? '' : " 'unsafe-eval'"}`,
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+  "frame-src https://accounts.google.com/gsi/",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self' ${reverbOrigin}`,
+  `connect-src 'self' ${reverbOrigin} https://accounts.google.com/gsi/`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -35,7 +37,8 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
-  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  // "allow-popups" lets the Google sign-in window report back.
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
   // Browsers ignore HSTS over plain http, so this is inert in local dev.
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
 ];

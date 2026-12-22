@@ -35,6 +35,15 @@ class MailFailureTest extends TestCase
         Exceptions::assertReported(TransportException::class);
     }
 
+    public function test_signing_in_unverified_still_leads_to_the_code_screen(): void
+    {
+        User::factory()->unverified()->create(['email' => 'ada@example.com', 'password' => 'secret123']);
+
+        $this->postJson('/api/auth/login', ['email' => 'ada@example.com', 'password' => 'secret123'])
+            ->assertForbidden()
+            ->assertJson(['email_verification_required' => true]);
+    }
+
     public function test_code_requests_do_not_reveal_which_addresses_are_registered(): void
     {
         User::factory()->unverified()->create(['email' => 'ada@example.com']);

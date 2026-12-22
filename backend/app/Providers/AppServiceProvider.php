@@ -80,6 +80,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(5)->by('register-address|'.$address($request)),
         ]);
 
+        RateLimiter::for('auth-google', fn (Request $request) => Limit::perMinute(10)
+            ->by('google|'.$request->ip()));
+
         // Each code allows 5 tries, so unlimited new codes would allow unlimited
         // guesses at a 6-digit number; the address-only buckets close that.
         RateLimiter::for('auth-verify', fn (Request $request) => [

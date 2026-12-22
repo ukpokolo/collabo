@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Auth\Http\Controllers\GoogleController;
 use App\Domain\Auth\Http\Controllers\LoginController;
 use App\Domain\Auth\Http\Controllers\OtpController;
 use App\Domain\Auth\Http\Controllers\PasswordResetController;
@@ -13,6 +14,10 @@ Route::post('register', [RegisterController::class, 'store'])
 
 Route::post('login', [LoginController::class, 'store'])
     ->middleware('throttle:auth-login');
+
+Route::get('google', [GoogleController::class, 'show']);
+Route::post('google', [GoogleController::class, 'store'])
+    ->middleware('throttle:auth-google');
 
 Route::post('verify-email', [OtpController::class, 'verifyEmail'])
     ->middleware('throttle:auth-verify');

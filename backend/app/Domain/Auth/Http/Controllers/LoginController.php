@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class LoginController extends Controller
 {
@@ -34,10 +35,16 @@ class LoginController extends Controller
         if (! $user->email_verified_at) {
             // Password was right, so re-sending the code here is safe and
             // saves the user a round trip.
-            $this->otp->send($user->email, OtpCode::PURPOSE_VERIFY_EMAIL, $user->name);
+            try {
+                $this->otp->send($user->email, OtpCode::PURPOSE_VERIFY_EMAIL, $user->name);
+                $message = 'Your email is not verified yet. We just sent you a new code.';
+            } catch (TransportExceptionInterface $e) {
+                report($e);
+                $message = "Your email is not verified yet, and we couldn't send a code just now. Try resending it in a few minutes.";
+            }
 
             return response()->json([
-                'message' => 'Your email is not verified yet. We just sent you a new code.',
+                'message' => $message,
                 'email_verification_required' => true,
                 'email' => $user->email,
             ], Response::HTTP_FORBIDDEN);

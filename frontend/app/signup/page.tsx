@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { authApi } from '@/features/auth/api';
 import { ApiError } from '@/lib/http';
+import { GoogleButton } from '@/features/auth/components/GoogleButton';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -44,6 +45,8 @@ export default function SignupPage() {
         </>
       }
     >
+      <GoogleButton />
+
       <form
         className="space-y-4"
         onSubmit={(event) => {

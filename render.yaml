@@ -109,6 +109,11 @@ services:
       - key: MAIL_FROM_NAME
         value: Collabo
 
+      # "Continue with Google". The OAuth client ID (not the secret). Leave it
+      # unset to hide the button. See docs/deployment.md.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
   # ------------------------------------------------------------- Reverb
   # Its own web service: it must own the port it listens on.
   - type: web
